@@ -53,6 +53,19 @@ Así sobrescribe el `Explore` de fábrica y toda exploración corre en Haiku.
 2. **Sonnet escribe:** pedir "impleméntalo" y Opus delega en `implementer` (Sonnet).
 3. **Revisar:** Opus revisa el resultado (¿hay que revisar algo?) y corrige solo lo difícil.
 
+## Paso 3: hacerlo permanente
+
+Para que Opus delegue siempre, agrega esto al `CLAUDE.md` del proyecto
+(o a `~/.claude/CLAUDE.md` para todos los proyectos), sin duplicarlo si ya existe:
+
+```
+Planea y razona tú. Delega la escritura de código al agente `implementer`
+y la exploración al agente `Explore`.
+```
+
+Los agentes pueden vivir en `~/.claude/agents/` para que valgan en todos los proyectos.
+Deja Opus como modelo de la sesión con `/model` o `"model": "opus"` en `.claude/settings.json`.
+
 ## Resultado esperado
 
 Sesiones más largas con calidad Opus en las decisiones, sin agotar el límite de
@@ -61,4 +74,5 @@ Sesiones más largas con calidad Opus en las decisiones, sin agotar el límite d
 ## Al ejecutar esta skill
 
 - Revisa si `.claude/agents/` ya existe y no sobrescribas agentes del usuario sin avisar.
-- Crea los dos archivos, confirma con `/agents` y explica el flujo en pocas líneas.
+- Pregunta si los agentes y el `CLAUDE.md` van al proyecto o a `~/.claude` (global).
+- Crea los dos archivos, añade la regla del Paso 3, confirma con `/agents` y explica el flujo en pocas líneas.
