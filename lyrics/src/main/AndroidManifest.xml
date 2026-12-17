@@ -22,6 +22,8 @@
         <meta-data
             android:name="com.google.android.gms.car.application"
             android:resource="@xml/automotive_app_desc" />
+        <!-- Lowest Android Auto (Car App Library) version the four-row lyrics screen needs. -->
+        <meta-data android:name="androidx.car.app.minCarApiLevel" android:value="1" />
         <activity
             android:name=".MainActivity"
             android:supportsPictureInPicture="true"
@@ -62,6 +64,17 @@
             android:exported="true">
             <intent-filter>
                 <action android:name="android.media.browse.MediaBrowserService" />
+            </intent-filter>
+        </service>
+
+        <!-- An extra Android Auto screen, "Q Lyrics": four rows of lyrics in small text (the music list above stays). -->
+        <service
+            android:name=".LyricsCarAppService"
+            android:exported="true"
+            android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="androidx.car.app.CarAppService" />
+                <category android:name="androidx.car.app.category.IOT" />
             </intent-filter>
         </service>
     </application>

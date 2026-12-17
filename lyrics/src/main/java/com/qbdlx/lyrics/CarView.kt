@@ -29,14 +29,47 @@ object CarView {
             Status.LOADING -> listOf(Row("msg", "Buscando la letra…"))
             Status.NOT_FOUND -> listOf(Row("msg", "No hay letra para esta canción"))
             Status.ERROR -> listOf(Row("msg", "No se pudo cargar la letra", "Revisa la conexión"))
-            Status.SYNCED -> window(state.lines, Lrc.indexAt(state.lines, posMs), tr)
-            Status.PLAIN -> {
-                val d = state.track?.durationMs ?: 0
-                val idx = if (d > 0 && state.lines.isNotEmpty()) ((posMs.toDouble() / d) * state.lines.size).toInt().coerceIn(0, state.lines.size - 1) else 0
-                window(state.lines, idx, tr)
+            Status.SYNCED, Status.PLAIN -> window(state.lines, lineIndex(state, posMs), tr)
+        }
+    }
+
+    /** The line being sung: from the timestamps, or for plain lyrics estimated from how far into the song the position is. */
+    fun lineIndex(state: LyricsState, posMs: Long): Int {
+        if (state.status == Status.SYNCED) return Lrc.indexAt(state.lines, posMs)
+        val d = state.track?.durationMs ?: 0
+        return if (d > 0 && state.lines.isNotEmpty()) ((posMs.toDouble() / d) * state.lines.size).toInt().coerceIn(0, state.lines.size - 1) else 0
+    }
+
+    /**
+     * The four rows of the car's lyrics pane (the extra "Q Lyrics" screen beside the music list): the previous line, the one
+     * being sung, and the next two; each entry is that row's small text lines. Android Auto counts a change of a row's big
+     * title as a new screen and closes the app after a few, so the rows keep fixed titles ([PANE_TITLES]) and the lyrics go
+     * here. With no previous line, the first row shows the song instead; a message (no access, loading...) takes the rows too.
+     */
+    fun pane(state: LyricsState, posMs: Long, tr: Map<Int, String> = emptyMap()): List<List<String>> {
+        val song = state.track?.let { header(it.title, it.artist) }
+        fun msg(title: String, sub: String = "") = listOf(listOfNotNull(song), listOf(title), listOfNotNull(sub.ifBlank { null }), emptyList())
+        return when (state.status) {
+            Status.NO_ACCESS -> msg("Falta el acceso a notificaciones", "Ábrelo en el teléfono: Q Lyrics")
+            Status.NO_MEDIA -> msg("Pon una canción para ver su letra")
+            Status.LOADING -> msg("Buscando la letra…")
+            Status.NOT_FOUND -> msg("No hay letra para esta canción")
+            Status.ERROR -> msg("No se pudo cargar la letra", "Revisa la conexión")
+            Status.SYNCED, Status.PLAIN -> {
+                val lines = state.lines
+                if (lines.isEmpty()) return msg("♪")
+                val idx = lineIndex(state, posMs)
+                fun at(i: Int) = lines.getOrNull(i)?.text?.ifBlank { "♪" }
+                val prev = at(idx - 1)?.let { listOf(it) } ?: listOfNotNull(song)
+                val now = if (idx < 0) "♪ …" else at(idx) ?: "♪"
+                val t = if (idx >= 0) tr[idx] else null
+                listOf(prev, listOfNotNull(now, t?.let { "↳ $it" }), listOfNotNull(at(idx + 1)), listOfNotNull(at(idx + 2)))
             }
         }
     }
+
+    /** The pane rows' fixed big titles: the second row is the line being sung. */
+    val PANE_TITLES = listOf("♪", "▶", "♪", "♪")
 
     /** "Title - Artist(s)" on one row, so it takes less room than a title with a subtitle. */
     fun header(title: String, artist: String) = if (artist.isBlank()) title else "$title - $artist"
