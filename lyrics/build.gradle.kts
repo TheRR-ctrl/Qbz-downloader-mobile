@@ -12,8 +12,8 @@ android {
         applicationId = "com.qbdlx.lyrics"
         minSdk = 29
         targetSdk = 35
-        versionCode = 122
-        versionName = "0.8.97"
+        versionCode = 123
+        versionName = "0.8.98"
     }
 
     // A release build signed with a key given on the command line (-PreleaseKeystore=... -PreleasePassword=... [-PreleaseAlias=...]);
@@ -57,6 +57,8 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.7")
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
+    // The extra four-row lyrics screen for Android Auto (LyricsCarAppService).
+    implementation("androidx.car.app:app:1.4.0")
     testImplementation("junit:junit:4.13.2")
     // The android.jar stubs make org.json throw in JVM unit tests; use the real implementation there.
     testImplementation("org.json:json:20240303")
