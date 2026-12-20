@@ -23,6 +23,8 @@ import kotlinx.coroutines.*
 class FloatingService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var view: View? = null
+    /** Puts the window back in place when the screen turns (set in onCreate, where the window's state lives). */
+    private var onScreenChanged: (() -> Unit)? = null
 
     override fun onBind(intent: Intent?): IBinder? = null
 
@@ -205,6 +207,24 @@ class FloatingService : Service() {
             }
             prefs.edit().putInt("float_x", target).apply()
         }
+        // Turning the phone changes the screen's width and height, but the window keeps its old x and y: a bubble that rested
+        // on the right edge in portrait ended up in the middle of the screen in landscape. So when the screen changes size, a
+        // folded bubble goes back to the same side edge, an open window keeps its place in proportion, and both stay on screen.
+        var lastW = resources.displayMetrics.widthPixels; var lastH = resources.displayMetrics.heightPixels
+        onScreenChanged = {
+            val sw = resources.displayMetrics.widthPixels; val sh = resources.displayMetrics.heightPixels
+            if (sw != lastW || sh != lastH) {
+                snapAnim?.cancel()
+                val bd = (prefs.getInt("float_bubble_dp", 60) * dp).toInt()
+                val w = if (folded) bd else root.width.takeIf { it > 0 } ?: params.width.coerceAtLeast(0)
+                params.x = if (folded) { if (params.x + w / 2 < lastW / 2) 0 else (sw - bd).coerceAtLeast(0) }
+                    else (params.x.toLong() * (sw - w).coerceAtLeast(0) / (lastW - w).coerceAtLeast(1)).toInt().coerceIn(0, (sw - w).coerceAtLeast(0))
+                params.y = (params.y.toLong() * sh / lastH.coerceAtLeast(1)).toInt().coerceIn(0, (sh - root.height).coerceAtLeast(0))
+                lastW = sw; lastH = sh
+                relayout()
+                prefs.edit().putInt("float_x", params.x).putInt("float_y", params.y).apply()
+            }
+        }
         close.setOnClickListener { prefs.edit().putBoolean("float_min", true).apply(); applyLayout(); snapBubble() }
         modeBtn.setOnClickListener { prefs.edit().putBoolean("float_bar", !bar).apply(); applyLayout() }
 
@@ -328,6 +348,11 @@ class FloatingService : Service() {
                 delay(250)
             }
         }
+    }
+
+    override fun onConfigurationChanged(newConfig: android.content.res.Configuration) {
+        super.onConfigurationChanged(newConfig)
+        onScreenChanged?.invoke()
     }
 
     override fun onDestroy() {

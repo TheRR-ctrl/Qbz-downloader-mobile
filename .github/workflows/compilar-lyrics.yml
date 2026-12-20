@@ -1,0 +1,25 @@
+name: Compilar Q Lyrics
+# Compila Q Lyrics en modo debug y corre sus pruebas en cada PR que la toque, para revisar un cambio antes de unirlo.
+# No firma ni publica nada; el APK de prueba queda como artefacto de la ejecución.
+on:
+  pull_request:
+    paths: ['lyrics/**', '.github/workflows/compilar-lyrics.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compilar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Compilar y probar
+        run: ./gradlew :lyrics:testDebugUnitTest :lyrics:assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: QLyrics-debug
+          path: lyrics/build/outputs/apk/debug/*.apk
+          retention-days: 14
