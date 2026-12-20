@@ -16,6 +16,8 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
+      - name: Modelo de Whisper para Q Lyrics (no está en el repo)
+        run: curl -fL -o lyrics/src/main/assets/ggml-base-q5_1.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-base-q5_1.bin
       - name: Compilar y probar
         run: ./gradlew :lyrics:testDebugUnitTest :lyrics:assembleDebug
       - uses: actions/upload-artifact@v4
