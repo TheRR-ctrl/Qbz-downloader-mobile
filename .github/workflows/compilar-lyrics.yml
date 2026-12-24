@@ -1,9 +1,8 @@
 name: Compilar Q Lyrics
-# Compila Q Lyrics en modo debug y corre sus pruebas en cada PR que la toque, para revisar un cambio antes de unirlo.
-# No firma ni publica nada; el APK de prueba queda como artefacto de la ejecución.
+# Compila Q Lyrics en modo debug y corre sus pruebas, solo cuando se pide a mano (Actions → Compilar Q Lyrics → Run workflow):
+# los minutos de GitHub Actions son limitados, así que no corre en cada PR. No firma ni publica nada; el APK de prueba
+# queda como artefacto de la ejecución.
 on:
-  pull_request:
-    paths: ['lyrics/**', '.github/workflows/compilar-lyrics.yml']
   workflow_dispatch:
 permissions:
   contents: read
