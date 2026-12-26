@@ -23,6 +23,9 @@ import java.text.Normalizer
  * does not give it, the call fails so the caller can ask again without q.
  */
 class LyricsAudioProvider : ContentProvider() {
+    /** The old Q Lyrics and the personal edition after its rename. The Play edition never asks for audio. */
+    private val Q_LYRICS = setOf("com.qbdlx.lyrics", "com.rey.qlyrics.libre")
+
     override fun onCreate() = true
     override fun getType(uri: Uri): String = if (uri.getQueryParameter("q") == "lossless") "audio/flac" else "audio/mpeg"
     override fun query(uri: Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): Cursor? = null
@@ -32,7 +35,7 @@ class LyricsAudioProvider : ContentProvider() {
 
     override fun openFile(uri: Uri, mode: String): ParcelFileDescriptor {
         val ctx = context ?: throw FileNotFoundException("sin contexto")
-        val allowed = ctx.packageManager.getPackagesForUid(Binder.getCallingUid())?.contains("com.qbdlx.lyrics") == true
+        val allowed = ctx.packageManager.getPackagesForUid(Binder.getCallingUid())?.any { it in Q_LYRICS } == true
         if (!allowed) throw SecurityException("Solo Q Lyrics")
         val title = uri.getQueryParameter("title").orEmpty()
         val artist = uri.getQueryParameter("artist").orEmpty()
